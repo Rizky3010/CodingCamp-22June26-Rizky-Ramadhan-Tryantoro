@@ -114,14 +114,27 @@
     list.innerHTML = "";
 
     transactions.forEach((t) => {
-      const li = document.createElement("li");
-      li.className = "transaction-item";
 
-      const badgeClass = "badge badge-" + t.category.toLowerCase();
+  const limit =
+    parseFloat(document.getElementById("spending-limit").value) || Infinity;
+
+  const isOverLimit = t.amount > limit;
+
+  const li = document.createElement("li");
+
+  li.className =
+    "transaction-item" +
+    (isOverLimit ? " over-limit" : "");
+
+  const badgeClass =
+    "badge badge-" + t.category.toLowerCase();
 
       li.innerHTML = `
         <div class="transaction-info">
-          <span class="transaction-name">${escapeHtml(t.name)}</span>
+          <span class="transaction-name">
+          ${isOverLimit ? "⚠️ " : ""}
+          ${escapeHtml(t.name)}
+          </span>
           <span class="transaction-meta">
             <span class="${badgeClass}">${escapeHtml(t.category)}</span>
           </span>
@@ -175,10 +188,12 @@
   }
 
   function RendererRender(transactions) {
-    renderList(transactions);
+    const sorted = getSorted(transactions);
+
+    renderList(sorted);
     renderBalance(transactions);
     renderChart(transactions);
-  }
+}
 
   // ─────────────────────────────
   // UTIL
@@ -212,10 +227,63 @@
     document.getElementById("form-error").innerHTML = "";
   }
 
+  function getSorted(transactions) {
+  const type = document.getElementById("sort-select")?.value || "default";
+
+  const data = [...transactions];
+
+  if (type === "amount-asc") {
+    data.sort((a, b) => a.amount - b.amount); // murah → mahal
+  }
+
+  if (type === "amount-desc") {
+    data.sort((a, b) => b.amount - a.amount); // mahal → murah
+  }
+
+  if (type === "category") {
+    data.sort((a, b) => a.category.localeCompare(b.category));
+  }
+
+  return data;
+}
+
   // ─────────────────────────────
   // BOOTSTRAP
   // ─────────────────────────────
   document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("sort-select").addEventListener("change", () => {
+  RendererRender(getTransactions());
+});
+
+  document
+  .getElementById("spending-limit")
+  .addEventListener("input", () => {
+    RendererRender(getTransactions());
+  });
+  
+    // =====================
+// THEME
+// =====================
+
+const themeBtn = document.getElementById("theme-toggle");
+
+const savedTheme = localStorage.getItem("theme");
+
+if (savedTheme === "dark") {
+  document.body.classList.add("dark");
+  themeBtn.checked = true;
+}
+
+themeBtn.addEventListener("change", function () {
+  document.body.classList.toggle("dark");
+
+  if (document.body.classList.contains("dark")) {
+    localStorage.setItem("theme", "dark");
+  } else {
+    localStorage.setItem("theme", "light");
+  }
+});
+
     let chartInstance = null;
 
     if (typeof Chart !== "undefined") {

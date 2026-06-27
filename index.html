@@ -14,6 +14,10 @@
       <!-- ── Header / Balance ──────────────────────────────────── -->
       <header class="app-header">
         <h1>Expense &amp; Budget Visualizer</h1>
+        <label class="theme-switch">
+          <input type="checkbox" id="theme-toggle">
+          <span class="slider"></span>
+        </label>
         <div class="balance-card" aria-live="polite">
           <h2 class="balance-label">Total Balance</h2>
           <p class="balance-amount" id="balance-display">$0.00</p>
@@ -70,6 +74,23 @@
         <!-- ── Transaction List ──────────────────────────────── -->
         <section class="list-section" aria-labelledby="list-heading">
           <h2 id="list-heading">Transactions</h2>
+          <div class="limit-box">
+            <label for="spending-limit">
+              Spending Limit
+            </label>
+            <input
+            type="number"
+            id="spending-limit"
+            placeholder="Enter amount..."
+            min="1">
+          </div>
+
+          <select id="sort-select">
+            <option value="default">Default</option>
+            <option value="amount-asc">Cheapest → Expensive</option>
+            <option value="amount-desc">Expensive → Cheapest</option>
+            <option value="category">Category (A-Z)</option>
+          </select>
           <ul id="transaction-list" class="transaction-list" aria-label="Transaction list"></ul>
         </section>
 
